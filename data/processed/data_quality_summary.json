@@ -1,0 +1,11 @@
+{
+  "raw_row_count": 5055,
+  "quarantine_row_count": 28,
+  "duplicate_rows_removed": 40,
+  "cleaned_row_count": 4987,
+  "row_accounting_balanced": true,
+  "total_net_sales": 2089243.51,
+  "total_profit": 551018.48,
+  "total_orders": 4987,
+  "total_quantity": 11116
+}
