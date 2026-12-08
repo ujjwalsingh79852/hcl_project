@@ -119,6 +119,6 @@ python python/reconcile.py
 ### 4. Push to GitHub
 ```powershell
 git branch -M main
-git remote add origin https://github.com/<your-username>/sales-performance-dashboard.git
+git remote add origin https://github.com/ujjwalsingh79852/sales-performance-dashboard.git
 git push -u origin main
 ```
