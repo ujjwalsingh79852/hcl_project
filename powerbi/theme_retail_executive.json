@@ -1,0 +1,61 @@
+{
+  "name": "Retail Executive Dark-Slate & Teal",
+  "dataColors": [
+    "#0F766E",
+    "#1D4ED8",
+    "#D97706",
+    "#059669",
+    "#DC2626",
+    "#6366F1",
+    "#0284C7",
+    "#64748B"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#0F172A",
+  "tableAccent": "#0F766E",
+  "good": "#059669",
+  "neutral": "#D97706",
+  "bad": "#DC2626",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E2E8F0" } },
+            "radius": 8
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": true
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 24,
+            "color": { "solid": { "color": "#0F172A" } }
+          }
+        ],
+        "categoryLabels": [
+          {
+            "fontFamily": "Segoe UI",
+            "fontSize": 11,
+            "color": { "solid": { "color": "#475569" } }
+          }
+        ]
+      }
+    }
+  }
+}

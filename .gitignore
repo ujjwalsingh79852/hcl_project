@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Data (keep raw/large Kaggle CSVs out of git, keep schema/samples if desired)
+data/raw/*.csv
+data/processed/*.csv
+data/quarantine/*.csv
+!data/sample/.gitkeep
+
+# Power BI
+*.pbix.bak
+*.pbit.bak
+
+# Oracle / Logs
+*.log
+*.bad
+*.dsc
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

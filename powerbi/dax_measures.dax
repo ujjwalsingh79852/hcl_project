@@ -1,0 +1,118 @@
+-- =============================================================================
+-- DAX Measure Library for Sales Performance Dashboard (_Measures table)
+-- Parity-aligned with Python (clean_sales_data.py) and Oracle SQL (VW_PBI_*)
+-- =============================================================================
+
+-- 1. Core KPIs (KPI Cards 1-6)
+Total Net Sales =
+SUM(FACT_SALES[sales_amount])
+
+Total Orders =
+DISTINCTCOUNT(FACT_SALES[order_id])
+
+Average Order Value =
+DIVIDE([Total Net Sales], [Total Orders], 0)
+
+Total Profit =
+SUM(FACT_SALES[profit_amount])
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Net Sales], 0)
+
+Units Sold =
+SUM(FACT_SALES[quantity])
+
+-- 2. Return & Gross Sales Metrics
+Gross Positive Sales =
+CALCULATE(
+    SUM(FACT_SALES[sales_amount]),
+    FACT_SALES[sales_amount] > 0
+)
+
+Return Sales Amount =
+CALCULATE(
+    SUM(FACT_SALES[sales_amount]),
+    FACT_SALES[is_return_flag] = "Y"
+)
+
+Return Rate % =
+DIVIDE(ABS([Return Sales Amount]), [Gross Positive Sales], 0)
+
+Return Line Count =
+CALCULATE(
+    COUNTROWS(FACT_SALES),
+    FACT_SALES[is_return_flag] = "Y"
+)
+
+-- 3. Time Intelligence (Requires DIM_DATE marked as Date Table on full_date)
+Prev Month Net Sales =
+CALCULATE(
+    [Total Net Sales],
+    DATEADD(DIM_DATE[full_date], -1, MONTH)
+)
+
+MoM Sales Growth % =
+VAR PrevSales = [Prev Month Net Sales]
+RETURN
+    IF(
+        NOT ISBLANK(PrevSales) && PrevSales <> 0,
+        DIVIDE([Total Net Sales] - PrevSales, PrevSales),
+        BLANK()
+    )
+
+YTD Net Sales =
+TOTALYTD([Total Net Sales], DIM_DATE[full_date])
+
+-- 4. Product Ranking & Top 10 Validation
+Product Sales Rank =
+RANKX(
+    ALLSELECTED(DIM_PRODUCT[product_name]),
+    [Total Net Sales],
+    ,
+    DESC,
+    DENSE
+)
+
+Top 10 Product Sales =
+CALCULATE(
+    [Total Net Sales],
+    KEEPFILTERS(
+        TOPN(
+            10,
+            ALLSELECTED(DIM_PRODUCT[product_name]),
+            [Total Net Sales],
+            DESC
+        )
+    )
+)
+
+-- 5. Reconciliation & QA Measures
+Fact Row Count =
+COUNTROWS(FACT_SALES)
+
+-- Update parameter pBaselineSourceSales (or bind from VW_PBI_RECONCILIATION)
+Oracle Source Variance % =
+VAR BaselineSales = MAX(VW_PBI_RECONCILIATION[fact_total_net_sales])
+RETURN
+    IF(
+        ISBLANK(BaselineSales) || BaselineSales = 0,
+        0,
+        DIVIDE(ABS([Total Net Sales] - BaselineSales), ABS(BaselineSales))
+    )
+
+Reconciliation Status =
+IF(
+    [Oracle Source Variance %] <= 0.001,
+    "PASS (<= 0.1%)",
+    "FAIL (> 0.1%)"
+)
+
+Dynamic Region Header =
+VAR SelectedRegion =
+    IF(
+        ISFILTERED(DIM_REGION[region]),
+        CONCATENATEX(VALUES(DIM_REGION[region]), DIM_REGION[region], ", "),
+        "All Regions"
+    )
+RETURN
+    "Sales Performance — " & SelectedRegion
